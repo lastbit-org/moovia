@@ -6,19 +6,21 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 
 ## Funcionalidades
 
-- Filmes e séries populares, em alta e próximos lançamentos, com busca e filtro por gênero
-- Páginas de detalhes de filmes, séries (com temporadas e episódios) e pessoas (filmografia)
-- Trailers, elenco, títulos similares e provedores onde assistir
-- Login com Google (Firebase Authentication)
-- Listas pessoais "Ver depois" e "Já assisti", separadas por usuário e salvas no navegador
-- Tema claro e escuro
-- Rate limit, CORS restrito e headers de segurança (Helmet) no backend
+- **Início** com destaques em carrossel (trailer em um clique), em alta hoje/na semana, populares, nos cinemas, em breve, aclamados e séries no ar
+- **Explorar filmes e séries** com filtros combináveis: gênero (vários), ordenação, ano, nota mínima e **serviço de streaming no Brasil** (Netflix, Prime Video, Max...), com rolagem infinita e filtros salvos na URL
+- **Busca com sugestões ao vivo** no cabeçalho (atalho `/` ou `Ctrl+K`, navegação por teclado), página de busca por tipo (tudo, filmes, séries, pessoas) e buscas recentes
+- **Detalhes** de filmes e séries: classificação indicativa, elenco com fotos, equipe principal, onde assistir no Brasil, trailers e vídeos, temporadas e episódios, coleção do filme, recomendações, informações e palavras-chave
+- **Pessoas**: biografia, "conhecido por" e filmografia completa (filmes e séries), filtrável por função
+- **Minha lista**: "Quero ver" e "Já vi", nota pessoal em estrelas, filtros, ordenação, estatísticas, "Sortear" um título, exportar/importar backup e "Desfazer" em cada ação
+- Funciona como visitante: ao entrar com Google (Firebase), a lista do visitante é mesclada à da conta
+- Conteúdo em português (pt-BR), tema claro e escuro, layout responsivo com barra de navegação inferior no celular
+- Backend com cache em memória, compressão, rate limit, CORS restrito e headers de segurança (Helmet)
 
 ## Stack
 
 | Camada   | Tecnologias                                                  |
 | -------- | ------------------------------------------------------------ |
-| Frontend | React 19, TypeScript, Vite, React Router 7, Axios, Firebase  |
+| Frontend | React 19, TypeScript, Vite, React Router 7, TanStack Query, Firebase |
 | Backend  | Node.js, Fastify 5, TypeScript, Axios                        |
 | Infra    | Docker, Nginx, GitHub Actions, Google Cloud Run              |
 
@@ -28,16 +30,17 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 .
 ├── backend/              # API Fastify (proxy do TMDB)
 │   └── src/
-│       ├── routes/       # movies, tv, person, genres, search, trending
-│       ├── services/     # cliente do TMDB
-│       └── lib/          # validação e tratamento de erros
+│       ├── routes/       # media (filmes/séries/gêneros/coleções) e misc (busca, trending, pessoas)
+│       ├── services/     # cliente do TMDB com cache
+│       └── lib/          # cache, validação e respostas HTTP
 ├── frontend/             # SPA React
 │   └── src/
-│       ├── pages/        # Home, Movies, TV, detalhes, Minha Lista, Busca
+│       ├── pages/        # Home, Explorar, Detalhes, Pessoa, Busca, Minha lista
 │       ├── components/
-│       ├── context/      # Auth, Movie (listas) e Theme
-│       ├── api/          # chamadas ao backend
-│       └── lib/firebase.ts
+│       ├── context/      # Auth, Theme, Toast e Trailer
+│       ├── api/          # cliente HTTP e queries (TanStack Query)
+│       ├── lib/          # biblioteca pessoal, formatação, imagens, Firebase
+│       └── styles/       # design system em CSS puro
 ├── docker-compose.yml
 └── .github/workflows/    # deploy do backend e do frontend
 ```
@@ -114,23 +117,25 @@ As credenciais do Firebase são injetadas no build do frontend como Docker secre
 
 ## API
 
-Todas as rotas ficam sob `/api` e aceitam apenas `GET`.
+Todas as rotas ficam sob `/api`, aceitam apenas `GET` e retornam conteúdo em pt-BR por padrão (`?language=` para mudar).
 
-| Rota                                                    | Descrição                          |
-| ------------------------------------------------------- | ---------------------------------- |
-| `/api/movies/popular`, `/upcoming`, `/search`           | Listagens e busca de filmes        |
-| `/api/movies/:id`                                       | Detalhes do filme                  |
-| `/api/movies/:id/credits`, `/videos`, `/similar`, `/watch-providers` | Dados complementares  |
-| `/api/tv/popular`, `/trending`                          | Listagens de séries                |
-| `/api/tv/:id`                                           | Detalhes da série                  |
-| `/api/tv/:id/season/:seasonNumber`                      | Episódios de uma temporada         |
-| `/api/tv/:id/credits`, `/videos`, `/similar`, `/watch-providers` | Dados complementares  |
-| `/api/person/:id`, `/api/person/:id/movie_credits`      | Detalhes e filmografia de pessoas  |
-| `/api/genres/movie`, `/api/genres/tv`                   | Gêneros                            |
-| `/api/search`                                           | Busca geral                        |
-| `/api/trending`                                         | Em alta                            |
+| Rota                                                   | Descrição                                                             |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `/api/movies/{popular,top_rated,now_playing,upcoming}` | Listas de filmes (`?page=`)                                           |
+| `/api/tv/{popular,top_rated,on_the_air,airing_today}`  | Listas de séries (`?page=`)                                           |
+| `/api/{movies,tv}/discover`                            | Descoberta com `genres`, `sort`, `year`, `min_rating`, `providers`    |
+| `/api/{movies,tv}/trending`                            | Em alta por tipo (`?time_window=day\|week`)                           |
+| `/api/{movies,tv}/providers`                           | Serviços de streaming disponíveis no Brasil                           |
+| `/api/movies/:id`, `/api/tv/:id`                       | Detalhes completos (créditos, vídeos, recomendações, onde assistir)   |
+| `/api/tv/:id/season/:season`                           | Episódios de uma temporada                                            |
+| `/api/collection/:id`                                  | Filmes de uma coleção                                                 |
+| `/api/person/:id`                                      | Pessoa + filmografia combinada (filmes e séries)                      |
+| `/api/genres/{movie,tv}`                               | Gêneros                                                               |
+| `/api/search?q=&type=multi\|movie\|tv\|person`          | Busca                                                                 |
+| `/api/trending`                                        | Em alta (filmes e séries)                                             |
+| `/api/health`                                          | Health check                                                          |
 
-O backend limita as requisições a 60 por minuto por IP em produção (120 em desenvolvimento).
+Respostas da TMDB ficam em cache em memória (10 min para listas, 1 h para detalhes, 24 h para gêneros) e são enviadas com `Cache-Control` público. O rate limit é de 300 requisições por minuto por IP em produção.
 
 ## Scripts
 

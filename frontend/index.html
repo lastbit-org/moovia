@@ -1,16 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Moovia — Filmes e séries</title>
+    <meta name="description" content="Descubra filmes e séries, veja trailers, elenco e onde assistir, e organize o que você quer ver." />
+    <meta name="theme-color" content="#0b0b10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Conexões antecipadas: imagens da TMDB aparecem mais rápido -->
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
+    <link rel="dns-prefetch" href="https://image.tmdb.org" />
     <script>
-      (function(){var t=localStorage.getItem("mooovi_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");})();
+      // Aplica o tema antes da primeira pintura (evita "flash" de tema errado)
+      (function () {
+        try {
+          var t = localStorage.getItem("mooovi_theme");
+          if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
     </script>
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOOOVI - Movies and TV Shows</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Ative o JavaScript para usar o Moovia.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

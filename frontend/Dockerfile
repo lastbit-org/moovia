@@ -8,8 +8,10 @@ WORKDIR /app
 ARG VITE_API_URL=http://localhost:3001
 ENV VITE_API_URL=$VITE_API_URL
 
-COPY package*.json ./
-RUN npm ci
+# O projeto usa pnpm (não há package-lock.json, então `npm ci` falhava)
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
@@ -27,7 +29,7 @@ RUN --mount=type=secret,id=firebase_api_key \
     export VITE_FIREBASE_STORAGE_BUCKET="$(cat /run/secrets/firebase_storage_bucket 2>/dev/null || true)" && \
     export VITE_FIREBASE_MESSAGING_SENDER_ID="$(cat /run/secrets/firebase_messaging_sender_id 2>/dev/null || true)" && \
     export VITE_FIREBASE_APP_ID="$(cat /run/secrets/firebase_app_id 2>/dev/null || true)" && \
-    npm run build
+    pnpm run build
 
 # Production stage - nginx para servir arquivos estáticos
 FROM nginx:alpine
