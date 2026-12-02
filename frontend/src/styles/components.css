@@ -402,10 +402,99 @@
   color: var(--accent);
 }
 
-.row__viewport {
+/* ==========================================================================
+   Horizontal scroller (setas + arrastar)
+   ========================================================================== */
+.hscroller {
   position: relative;
+  --arrow-top: 50%;
+  --arrow-size: 44px;
 }
 
+.hscroller--sm {
+  --arrow-size: 32px;
+}
+
+.hscroller__track.is-scrollable {
+  cursor: grab;
+}
+
+.hscroller__track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none !important;
+  scroll-behavior: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hscroller__track.is-dragging * {
+  pointer-events: none;
+}
+
+.hscroller__track img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.hscroller__arrow {
+  position: absolute;
+  top: calc(var(--arrow-top) - var(--arrow-size) / 2);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  border-radius: 50%;
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.hscroller__arrow--prev {
+  left: calc(var(--arrow-size) / -2.4);
+}
+
+.hscroller__arrow--next {
+  right: calc(var(--arrow-size) / -2.4);
+}
+
+.hscroller:hover .hscroller__arrow:not(:disabled),
+.hscroller:focus-within .hscroller__arrow:not(:disabled) {
+  opacity: 1;
+}
+
+.hscroller__arrow:hover {
+  transform: scale(1.08);
+}
+
+.hscroller__arrow:disabled {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Em contêineres com overflow oculto (coleção), as setas ficam para dentro */
+.collection .hscroller__arrow--prev {
+  left: 0;
+}
+
+.collection .hscroller__arrow--next {
+  right: 0;
+}
+
+@media (hover: none), (max-width: 768px) {
+  .hscroller__arrow {
+    display: none;
+  }
+}
+
+/* Trilho das fileiras */
 .row__track {
   display: grid;
   grid-auto-flow: column;
@@ -427,53 +516,6 @@
 
 .row__track > * {
   scroll-snap-align: start;
-}
-
-.row__arrow {
-  position: absolute;
-  top: calc(var(--card-w) * 0.75 - 22px);
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--glass-strong);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-  box-shadow: var(--shadow);
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    transform 0.2s var(--ease);
-}
-
-.row__arrow--prev {
-  left: -18px;
-}
-
-.row__arrow--next {
-  right: -18px;
-}
-
-.row__viewport:hover .row__arrow:not(:disabled) {
-  opacity: 1;
-}
-
-.row__arrow:hover {
-  transform: scale(1.08);
-}
-
-.row__arrow:disabled {
-  pointer-events: none;
-}
-
-@media (hover: none), (max-width: 768px) {
-  .row__arrow {
-    display: none;
-  }
 }
 
 /* ==========================================================================
@@ -1045,6 +1087,7 @@
    ========================================================================== */
 .seasons__tabs {
   display: flex;
+  align-items: center;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;

@@ -2,7 +2,7 @@ name: Deploy Backend
 
 on:
   push:
-    branches: [main]
+    branches: [none]
     paths: ["backend/**"] # só roda se mudar backend
 
 env:

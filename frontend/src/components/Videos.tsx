@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import { useTrailer } from "../context/TrailerContext";
 import { youtubeThumb } from "../lib/images";
+import { HScroller } from "./HScroller";
 import type { Video } from "../types/tmdb";
 
 const TYPE_LABEL: Record<string, string> = {
@@ -26,7 +27,7 @@ export function Videos({ videos, title }: { videos: Video[]; title: string }) {
       <header className="section__header">
         <h2 className="section__title">Vídeos</h2>
       </header>
-      <div className="videos">
+      <HScroller className="videos" arrowTop="calc(min(300px, 70vw) * 0.28)" label="Vídeos">
         {list.map((v) => (
           <button key={v.id} type="button" className="video" onClick={() => trailer.open(v.key, `${title} — ${v.name}`)}>
             <span className="video__thumb">
@@ -42,7 +43,7 @@ export function Videos({ videos, title }: { videos: Video[]; title: string }) {
             </span>
           </button>
         ))}
-      </div>
+      </HScroller>
     </section>
   );
 }

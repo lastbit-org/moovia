@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Play } from "lucide-react";
 import { isNotFound } from "../api/client";
 import { collectionQuery, detailsQuery } from "../api/queries";
+import { HScroller } from "../components/HScroller";
 import { Img } from "../components/Img";
 import { LibraryButtons } from "../components/LibraryButtons";
 import { MediaCard } from "../components/MediaCard";
@@ -309,14 +310,14 @@ function CollectionBlock({ id, currentId }: { id: number; currentId: number }) {
         <h2 className="collection__title">{data.name}</h2>
         <p className="collection__meta">{plural(parts.length, "filme", "filmes")}</p>
       </div>
-      <div className="collection__parts">
+      <HScroller className="collection__parts" arrowTop="calc(140px * 0.75 + 8px)" label={`Filmes de ${data.name}`}>
         {parts.map((p, i) => (
           <div key={p.id} className={`collection__part ${p.id === currentId ? "is-current" : ""}`}>
             <span className="collection__index">{i + 1}</span>
             <MediaCard item={p} mediaType="movie" />
           </div>
         ))}
-      </div>
+      </HScroller>
     </section>
   );
 }

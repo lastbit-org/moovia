@@ -5,6 +5,7 @@ import { seasonQuery } from "../api/queries";
 import { daysUntil, formatDate, formatRuntime, plural, yearOf } from "../lib/format";
 import { posterUrl, stillUrl, PLACEHOLDER_POSTER } from "../lib/images";
 import type { SeasonSummary } from "../types/tmdb";
+import { HScroller } from "./HScroller";
 import { Img } from "./Img";
 import { ErrorState, Spinner } from "./States";
 
@@ -24,7 +25,7 @@ export function Seasons({ seriesId, seasons }: { seriesId: number; seasons: Seas
       <header className="section__header">
         <h2 className="section__title">Temporadas</h2>
       </header>
-      <div className="seasons__tabs" role="tablist" aria-label="Temporadas">
+      <HScroller className="seasons__tabs" size="sm" role="tablist" label="Temporadas">
         {sorted.map((s) => (
           <button
             key={s.id}
@@ -37,7 +38,7 @@ export function Seasons({ seriesId, seasons }: { seriesId: number; seasons: Seas
             {s.season_number === 0 ? "Especiais" : `T${s.season_number}`}
           </button>
         ))}
-      </div>
+      </HScroller>
 
       <div className="seasons__summary">
         <Img src={posterUrl(summary.poster_path, "w185")} fallback={PLACEHOLDER_POSTER} alt="" className="seasons__poster" />
