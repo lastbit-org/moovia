@@ -1,12 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { Bookmark, Clapperboard, Home, Search, Tv } from "lucide-react";
+import { Bookmark, Clapperboard, Home, ListOrdered, Tv } from "lucide-react";
 
 const ITEMS = [
   { to: "/", label: "Início", icon: Home, end: true },
   { to: "/movies", label: "Filmes", icon: Clapperboard },
   { to: "/tv", label: "Séries", icon: Tv },
-  { to: "/search", label: "Buscar", icon: Search },
-  { to: "/library", label: "Lista", icon: Bookmark },
+  { to: "/lists", label: "Listas", icon: ListOrdered },
+  { to: "/library", label: "Minha lista", icon: Bookmark },
 ];
 
 /** Barra de navegação inferior no celular (alcance do polegar). */

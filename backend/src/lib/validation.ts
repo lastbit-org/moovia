@@ -56,6 +56,16 @@ export function parseIdList(value: string | undefined): string | undefined {
   return ids.length ? ids.join(",") : undefined;
 }
 
+export const BATCH_MAX = 100;
+
+/** IDs de títulos para busca em lote: únicos, válidos, no máximo 100. */
+export function parseBatchIds(value: string | undefined): number[] | null {
+  if (!value) return null;
+  const ids = [...new Set(value.split(",").map((v) => parseId(v.trim())))].filter((n): n is number => n !== null);
+  if (ids.length === 0 || ids.length > BATCH_MAX) return null;
+  return ids;
+}
+
 const SORT_OPTIONS = new Set([
   "popularity.desc",
   "vote_average.desc",

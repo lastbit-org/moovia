@@ -82,6 +82,16 @@ export const detailsQuery = (media: MediaType, id: number | string) =>
     staleTime: 30 * 60_000,
   });
 
+/** Resumo de vários títulos de uma vez (listas curadas), na ordem pedida. */
+export const batchQuery = (media: MediaType, ids: number[]) =>
+  queryOptions({
+    queryKey: ["batch", media, ids.join(",")],
+    queryFn: ({ signal }) =>
+      apiGet<{ results: MediaSummary[]; missing: number[] }>(`/${mediaPath(media)}/batch`, { ids: ids.join(",") }, signal),
+    staleTime: 60 * 60_000,
+    enabled: ids.length > 0,
+  });
+
 export const seasonQuery = (id: number | string, season: number) =>
   queryOptions({
     queryKey: ["tv", String(id), "season", season],

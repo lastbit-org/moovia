@@ -11,10 +11,12 @@ import {
   getTvFull,
   getTvSeason,
   getWatchProviderList,
+  getBatch,
   type MediaType,
 } from "../services/tmdb.js";
 import { BadRequest, required, respond } from "../lib/http.js";
 import {
+  parseBatchIds,
   parseId,
   parseIdList,
   parseLanguage,
@@ -38,7 +40,16 @@ function registerMediaRoutes(fastify: FastifyInstance, media: MediaType) {
     respond(reply, () => getWatchProviderList(media, parseLanguage(req.query.language)), 86400),
   );
 
-  // Descoberta com filtros (gêneros, ordenação, ano, nota mínima, provedores)
+  // Vários títulos de uma vez: /batch?ids=1,2,3 (máx. 100), na ordem pedida
+  fastify.get<{ Querystring: Query }>("/batch", (req, reply) =>
+    respond(
+      reply,
+      () => getBatch(media, required(parseBatchIds(req.query.ids), "Invalid ids (1 to 100)"), parseLanguage(req.query.language)),
+      3600,
+    ),
+  );
+
+    // Descoberta com filtros (gêneros, ordenação, ano, nota mínima, provedores)
   fastify.get<{ Querystring: Query }>("/discover", (req, reply) =>
     respond(reply, () => {
       const q = req.query;

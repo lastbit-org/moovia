@@ -12,6 +12,7 @@ export function Footer() {
         <nav className="footer__links" aria-label="Rodapé">
           <Link to="/movies">Filmes</Link>
           <Link to="/tv">Séries</Link>
+          <Link to="/lists">Listas</Link>
           <Link to="/search">Buscar</Link>
           <Link to="/library">Minha lista</Link>
         </nav>

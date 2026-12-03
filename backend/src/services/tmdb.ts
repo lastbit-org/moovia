@@ -303,3 +303,46 @@ export function getWatchProviderList(media: MediaType, language: string) {
     TTL.long,
   );
 }
+
+// ---------------------------------------------------------------------------
+// Lote: resumo de vários títulos (usado pelas listas curadas)
+// ---------------------------------------------------------------------------
+
+const SUMMARY_FIELDS = [
+  "id", "title", "name", "original_title", "original_name", "overview", "poster_path",
+  "backdrop_path", "vote_average", "vote_count", "release_date", "first_air_date", "runtime",
+] as const;
+
+/** Executa tarefas com no máximo `limit` simultâneas (respeita o rate limit da TMDB). */
+async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+export async function getBatch(media: MediaType, ids: number[], language: string) {
+  const missing: number[] = [];
+  const results = await mapPool(ids, 20, async (id) => {
+    try {
+      const d = await tmdbGet<Json>(`/${media}/${id}`, { language }, TTL.medium);
+      const item: Json = { media_type: media, genre_ids: (d.genres ?? []).map((g: Json) => g.id) };
+      for (const f of SUMMARY_FIELDS) if (d[f] !== undefined) item[f] = d[f];
+      return item;
+    } catch (error) {
+      // Título removido/inexistente não derruba a lista inteira
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        missing.push(id);
+        return null;
+      }
+      throw error;
+    }
+  });
+  return { results: results.filter(Boolean), missing };
+}

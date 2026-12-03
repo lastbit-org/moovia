@@ -19,6 +19,8 @@ const DetailPage = lazy(() => import("./pages/DetailPage").then((m) => ({ defaul
 const PersonPage = lazy(() => import("./pages/PersonPage").then((m) => ({ default: m.PersonPage })));
 const SearchPage = lazy(() => import("./pages/SearchPage").then((m) => ({ default: m.SearchPage })));
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
+const ListsPage = lazy(() => import("./pages/ListsPage").then((m) => ({ default: m.ListsPage })));
+const ListPage = lazy(() => import("./pages/ListPage").then((m) => ({ default: m.ListPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const queryClient = new QueryClient({
@@ -64,6 +66,8 @@ const router = createBrowserRouter([
       { path: "/tv/:id", element: <DetailPage key="tv" media="tv" /> },
       { path: "/person/:id", element: <PersonPage /> },
       { path: "/search", element: <SearchPage /> },
+      { path: "/lists", element: <ListsPage /> },
+      { path: "/lists/:slug", element: <ListPage /> },
       { path: "/library", element: <LibraryPage /> },
       // Rota antiga
       { path: "/my-list", element: <Navigate to="/library" replace /> },

@@ -11,6 +11,7 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 - **Busca com sugestões ao vivo** no cabeçalho (atalho `/` ou `Ctrl+K`, navegação por teclado), página de busca por tipo (tudo, filmes, séries, pessoas) e buscas recentes
 - **Detalhes** de filmes e séries: classificação indicativa, elenco com fotos, equipe principal, onde assistir no Brasil, trailers e vídeos, temporadas e episódios, coleção do filme, recomendações, informações e palavras-chave
 - **Pessoas**: biografia, "conhecido por" e filmografia completa (filmes e séries), filtrável por função
+- **Listas curadas** (ex.: "Filmes mais assistidos", top 100): ranking ou grade, progresso de quantos você já viu, filtros (vistos/não vistos), ordenação, busca na lista e "Sortear um que não vi". Novas listas são adicionadas em `frontend/src/data/lists.ts`
 - **Minha lista**: "Quero ver" e "Já vi", nota pessoal em estrelas, filtros, ordenação, estatísticas, "Sortear" um título, exportar/importar backup e "Desfazer" em cada ação
 - Funciona como visitante: ao entrar com Google (Firebase), a lista do visitante é mesclada à da conta
 - Conteúdo em português (pt-BR), tema claro e escuro, layout responsivo com barra de navegação inferior no celular
@@ -128,6 +129,7 @@ Todas as rotas ficam sob `/api`, aceitam apenas `GET` e retornam conteúdo em pt
 | `/api/{movies,tv}/providers`                           | Serviços de streaming disponíveis no Brasil                           |
 | `/api/movies/:id`, `/api/tv/:id`                       | Detalhes completos (créditos, vídeos, recomendações, onde assistir)   |
 | `/api/tv/:id/season/:season`                           | Episódios de uma temporada                                            |
+| `/api/{movies,tv}/batch?ids=1,2,3`                     | Resumo de vários títulos de uma vez (máx. 100), na ordem pedida       |
 | `/api/collection/:id`                                  | Filmes de uma coleção                                                 |
 | `/api/person/:id`                                      | Pessoa + filmografia combinada (filmes e séries)                      |
 | `/api/genres/{movie,tv}`                               | Gêneros                                                               |

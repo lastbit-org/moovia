@@ -10,6 +10,7 @@ const LINKS = [
   { to: "/", label: "Início", end: true },
   { to: "/movies", label: "Filmes" },
   { to: "/tv", label: "Séries" },
+  { to: "/lists", label: "Listas" },
   { to: "/library", label: "Minha lista" },
 ];
 

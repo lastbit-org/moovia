@@ -29,6 +29,7 @@ export interface MediaSummary {
   first_air_date?: string;
   genre_ids?: number[];
   popularity?: number;
+  runtime?: number | null;
   profile_path?: string | null;
   known_for_department?: string;
   known_for?: MediaSummary[];

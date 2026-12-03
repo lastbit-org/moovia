@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, Sparkles, Trophy, Clapperboard, CalendarClock, Tv, Bookmark, Radio } from "lucide-react";
+import { Flame, Sparkles, Trophy, Clapperboard, CalendarClock, Tv, Bookmark, Radio, ListOrdered } from "lucide-react";
 import { genresQuery, listQuery, trendingQuery } from "../api/queries";
 import { Hero, HeroSkeleton } from "../components/Hero";
 import { MediaCard } from "../components/MediaCard";
 import { MediaRow } from "../components/MediaRow";
 import { ErrorState } from "../components/States";
+import { CURATED_LISTS } from "../data/lists";
+import { useCuratedList } from "../hooks/useCuratedList";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { daysUntil, formatDate } from "../lib/format";
 import { toSummary, useLibrary } from "../lib/library";
@@ -94,6 +96,8 @@ export function HomePage() {
 
         <WatchlistRow />
 
+        <TopListRow />
+
         <MediaRow
           title={<><Clapperboard size={22} className="icon-accent" /> Filmes populares</>}
           items={popularMovies.data?.results}
@@ -153,6 +157,30 @@ export function HomePage() {
         />
       </div>
     </div>
+  );
+}
+
+function TopListRow() {
+  const list = CURATED_LISTS[0];
+  const { items, isPending, error, refetch } = useCuratedList(list, 20);
+  return (
+    <MediaRow
+      title={<><ListOrdered size={22} className="icon-accent" /> {list.title}</>}
+      mediaType={list.mediaType}
+      loading={isPending}
+      error={error}
+      onRetry={() => refetch()}
+      seeAllHref={`/lists/${list.slug}`}
+    >
+      {items.map((r) => (
+        <div key={r.item.id} className="rank-card">
+          <span className="rank-card__num" aria-label={`Posição ${r.rank}`}>
+            {r.rank}
+          </span>
+          <MediaCard item={r.item} mediaType={list.mediaType} />
+        </div>
+      ))}
+    </MediaRow>
   );
 }
 
