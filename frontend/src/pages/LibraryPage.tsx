@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Bookmark, Download, Eye, LogIn, Search, Shuffle, Star, Upload } from "lucide-react";
+import { Bookmark, Download, Eye, Search, Shuffle, Star, Upload } from "lucide-react";
 import { MediaCard } from "../components/MediaCard";
+import { AccountGate } from "../components/AccountGate";
 import { EmptyState } from "../components/States";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -36,7 +37,7 @@ function sortItems(items: LibraryItem[], sort: Sort) {
 export function LibraryPage() {
   useDocumentTitle("Minha lista");
   const library = useLibrary();
-  const { user, available, loading, login } = useAuth();
+  const { canUseLibrary } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -99,6 +100,18 @@ export function LibraryPage() {
 
   const counts = { watchlist: stats.watchlist, watched: stats.watched };
 
+  if (!canUseLibrary) {
+    return (
+      <div className="page container library">
+        <header className="page__header">
+          <h1 className="page__title">Minha lista</h1>
+          <p className="page__subtitle">O que você quer ver e o que já viu, num lugar só.</p>
+        </header>
+        <AccountGate />
+      </div>
+    );
+  }
+
   return (
     <div className="page container library">
       <header className="page__header library__header">
@@ -129,18 +142,6 @@ export function LibraryPage() {
           />
         </div>
       </header>
-
-      {available && !user && !loading && (
-        <div className="banner">
-          <LogIn size={20} />
-          <p>
-            <strong>Você está como visitante.</strong> Sua lista fica salva neste navegador. Entre com o Google para vinculá-la à sua conta. O que você já adicionou será mantido.
-          </p>
-          <button type="button" className="btn btn--primary btn--sm" onClick={login}>
-            Entrar
-          </button>
-        </div>
-      )}
 
       <div className="stats">
         <Stat icon={<Bookmark size={18} />} value={stats.watchlist} label="para ver" />

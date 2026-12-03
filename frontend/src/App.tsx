@@ -21,6 +21,7 @@ const SearchPage = lazy(() => import("./pages/SearchPage").then((m) => ({ defaul
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
 const ListsPage = lazy(() => import("./pages/ListsPage").then((m) => ({ default: m.ListsPage })));
 const ListPage = lazy(() => import("./pages/ListPage").then((m) => ({ default: m.ListPage })));
+const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 const queryClient = new QueryClient({
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
       { path: "/lists", element: <ListsPage /> },
       { path: "/lists/:slug", element: <ListPage /> },
       { path: "/library", element: <LibraryPage /> },
+      { path: "/admin", element: <AdminPage /> },
       // Rota antiga
       { path: "/my-list", element: <Navigate to="/library" replace /> },
       { path: "*", element: <NotFoundPage /> },

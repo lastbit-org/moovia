@@ -26,6 +26,11 @@ export function login() {
   return signInWithPopup(auth, provider);
 }
 
+/** Token de ID do usuário atual (renovado automaticamente pelo SDK). */
+export async function getToken(forceRefresh = false): Promise<string | null> {
+  return (await auth.currentUser?.getIdToken(forceRefresh)) ?? null;
+}
+
 export function logout() {
   return signOut(auth);
 }

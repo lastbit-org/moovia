@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { LogIn, LogOut, Moon, Search, Sun, X } from "lucide-react";
+import { Clock, LogIn, LogOut, Moon, Search, ShieldCheck, Sun, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { useLibrary } from "../lib/library";
@@ -83,8 +83,9 @@ export function Header() {
 
 function LibraryCount() {
   const library = useLibrary();
+  const { canUseLibrary } = useAuth();
   const count = Object.values(library).filter((i) => i.status === "watchlist").length;
-  if (!count) return null;
+  if (!count || !canUseLibrary) return null;
   return (
     <span className="header__badge" aria-label={`${count} para ver`}>
       {count > 99 ? "99+" : count}
@@ -103,7 +104,7 @@ function ThemeToggle() {
 }
 
 function UserMenu() {
-  const { user, loading, available, login, logout } = useAuth();
+  const { user, loading, available, account, isAdmin, login, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -142,13 +143,25 @@ function UserMenu() {
         aria-label={`Conta de ${user.name}`}
       >
         {user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span>{user.name.charAt(0)}</span>}
+        {account === "pending" && <span className="avatar__dot" aria-label="Conta aguardando validação" />}
       </button>
       {open && (
         <div className="user-menu__panel" role="menu">
           <div className="user-menu__info">
             <strong>{user.name}</strong>
             {user.email && <span>{user.email}</span>}
+            {account === "pending" && (
+              <span className="account-pill account-pill--pending">
+                <Clock size={12} /> Aguardando validação
+              </span>
+            )}
+            {account === "rejected" && <span className="account-pill account-pill--rejected">Conta não aprovada</span>}
           </div>
+          {isAdmin && (
+            <Link to="/admin" role="menuitem" className="user-menu__item" onClick={() => setOpen(false)}>
+              <ShieldCheck size={16} /> Painel de admin
+            </Link>
+          )}
           <Link to="/library" role="menuitem" className="user-menu__item" onClick={() => setOpen(false)}>
             Minha lista
           </Link>

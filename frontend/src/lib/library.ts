@@ -37,6 +37,7 @@ const EMPTY: Library = Object.freeze({}) as Library;
 
 export const itemKey = (mediaType: MediaType, id: number) => `${mediaType}:${id}`;
 
+const LOCKED = "__locked__";
 let owner = "guest";
 let state: Library = EMPTY;
 const listeners = new Set<() => void>();
@@ -107,6 +108,7 @@ function load(uid: string): Library {
 }
 
 function persist(uid: string, lib: Library) {
+  if (uid === LOCKED) return;
   try {
     localStorage.setItem(storageKey(uid), JSON.stringify(lib));
   } catch {
@@ -119,6 +121,8 @@ function emit() {
 }
 
 function commit(next: Library) {
+  // Sem conta validada, as ações não fazem nada (a UI avisa o usuário)
+  if (owner === LOCKED) return;
   state = next;
   persist(owner, next);
   emit();
@@ -133,7 +137,8 @@ export function setLibraryOwner(uid: string | null) {
   if (next === owner && state !== EMPTY) return;
 
   let lib = load(next);
-  if (next !== "guest" && owner === "guest") {
+  // O que foi salvo como visitante (antes da validação existir) vai para a conta
+  if (next !== "guest") {
     const guest = load("guest");
     const guestEntries = Object.entries(guest);
     if (guestEntries.length) {
@@ -148,6 +153,17 @@ export function setLibraryOwner(uid: string | null) {
   }
   owner = next;
   state = lib;
+  emit();
+}
+
+/**
+ * Bloqueia a biblioteca: nada é exibido nem salvo. Usado quando o login
+ * existe mas a conta ainda não foi validada por um administrador.
+ */
+export function lockLibrary() {
+  if (owner === LOCKED) return;
+  owner = LOCKED;
+  state = EMPTY;
   emit();
 }
 

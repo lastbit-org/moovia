@@ -4,11 +4,51 @@ const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3001").repla
 
 export class ApiError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
+}
+
+// Fornecedor do token de login, registrado pelo AuthProvider
+let tokenProvider: (() => Promise<string | null>) | null = null;
+export function setTokenProvider(fn: typeof tokenProvider) {
+  tokenProvider = fn;
+}
+
+/** Requisição autenticada (Authorization: Bearer <token do Firebase>). */
+export async function apiAuth<T>(
+  method: "GET" | "PATCH",
+  path: string,
+  options: { body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
+  const token = await tokenProvider?.();
+  if (!token) throw new ApiError(401, "Não autenticado", "UNAUTHENTICATED");
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}/api${path}`, {
+      method,
+      signal: options.signal,
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(options.body !== undefined && { "Content-Type": "application/json" }),
+      },
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  } catch (err) {
+    if ((err as Error).name === "AbortError") throw err;
+    throw new ApiError(0, "Sem conexão com o servidor");
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.error ?? res.statusText, data.code);
+  }
+  return res.json() as Promise<T>;
 }
 
 type Params = Record<string, string | number | undefined | null>;

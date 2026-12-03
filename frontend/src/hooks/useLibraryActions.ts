@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "../context/ToastContext";
+import { useAccountGate } from "./useAccountGate";
 import {
   removeItem,
   restoreItem,
@@ -17,9 +18,11 @@ const LABEL: Record<LibraryStatus, string> = { watchlist: "Quero ver", watched: 
 export function useLibraryActions(input: LibraryInput) {
   const item = useLibraryItem(input.mediaType, input.id);
   const toast = useToast();
+  const gate = useAccountGate();
 
   const toggle = useCallback(
     (status: LibraryStatus) => {
+      if (!gate()) return;
       if (item?.status === status) {
         const removed = removeItem(input.mediaType, input.id);
         toast.show({
@@ -39,7 +42,7 @@ export function useLibraryActions(input: LibraryInput) {
         },
       });
     },
-    [item, input, toast],
+    [item, input, toast, gate],
   );
 
   return {

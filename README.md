@@ -13,7 +13,8 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 - **Pessoas**: biografia, "conhecido por" e filmografia completa (filmes e séries), filtrável por função
 - **Listas curadas** (ex.: "Filmes mais assistidos", top 100): ranking ou grade, progresso de quantos você já viu, filtros (vistos/não vistos), ordenação, busca na lista e "Sortear um que não vi". Novas listas são adicionadas em `frontend/src/data/lists.ts`
 - **Minha lista**: "Quero ver" e "Já vi", nota pessoal em estrelas, filtros, ordenação, estatísticas, "Sortear" um título, exportar/importar backup e "Desfazer" em cada ação
-- Funciona como visitante: ao entrar com Google (Firebase), a lista do visitante é mesclada à da conta
+- **Validação de usuários**: o catálogo é público, mas "Minha lista" e as marcações exigem login com Google e aprovação de um administrador. Contas novas ficam pendentes e são liberadas automaticamente após a aprovação
+- **Painel de admin** (`/admin`): lista de cadastros com filtros por status, busca, aprovação/rejeição individual ou em lote e "Desfazer"
 - Conteúdo em português (pt-BR), tema claro e escuro, layout responsivo com barra de navegação inferior no celular
 - Backend com cache em memória, compressão, rate limit, CORS restrito e headers de segurança (Helmet)
 
@@ -90,6 +91,9 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 | `TMDB_API_KEY` | Chave da API do TMDB                                                                       |
 | `PORT`         | Porta do servidor (padrão `3001`)                                                          |
 | `CORS_ORIGIN`  | Origens permitidas, separadas por vírgula. Obrigatória em produção; sem ela, só localhost  |
+| `ADMIN_EMAILS` | E-mails dos administradores, separados por vírgula                                         |
+| `FIREBASE_PROJECT_ID` | ID do projeto Firebase                                                              |
+| `FIREBASE_SERVICE_ACCOUNT` | JSON (ou base64) de uma conta de serviço do Firebase. Opcional no Cloud Run, que usa a conta de serviço do próprio serviço |
 
 **Frontend** (`frontend/.env`)
 
@@ -102,6 +106,17 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 | `VITE_FIREBASE_STORAGE_BUCKET`      | Configuração do Firebase                 |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Configuração do Firebase                 |
 | `VITE_FIREBASE_APP_ID`              | Configuração do Firebase                 |
+
+## Validação de usuários
+
+O backend usa o Firebase Admin SDK para verificar o login e guarda o status de cada conta (`pending`, `approved`, `rejected`) nos *custom claims* do Firebase Auth, sem banco de dados extra.
+
+- **Local**: em *Firebase Console › Configurações do projeto › Contas de serviço*, gere uma chave e use o JSON em `FIREBASE_SERVICE_ACCOUNT` (ou aponte `GOOGLE_APPLICATION_CREDENTIALS` para o arquivo).
+- **Cloud Run**: dê à conta de serviço do backend o papel **Firebase Authentication Admin** (`roles/firebaseauth.admin`) no projeto Firebase e defina `ADMIN_EMAILS` e `FIREBASE_PROJECT_ID`.
+- Sem credenciais, o backend registra um aviso e a validação fica desligada: quem fizer login usa "Minha lista" normalmente.
+- Administradores são sempre aprovados e precisam ter o e-mail verificado (contas Google já são).
+
+> As listas pessoais ficam no navegador (localStorage). O bloqueio impede o uso pela interface, mas não é uma barreira de segurança sobre esses dados locais.
 
 ## Docker
 
@@ -136,6 +151,9 @@ Todas as rotas ficam sob `/api`, aceitam apenas `GET` e retornam conteúdo em pt
 | `/api/search?q=&type=multi\|movie\|tv\|person`          | Busca                                                                 |
 | `/api/trending`                                        | Em alta (filmes e séries)                                             |
 | `/api/health`                                          | Health check                                                          |
+| `/api/me`                                              | Status da conta logada (requer `Authorization: Bearer <token>`)       |
+| `/api/admin/users`                                     | Lista de usuários e contagens (somente admins)                        |
+| `PATCH /api/admin/users/:uid`                          | Altera o status: `{ "status": "approved" \| "rejected" \| "pending" }` |
 
 Respostas da TMDB ficam em cache em memória (10 min para listas, 1 h para detalhes, 24 h para gêneros) e são enviadas com `Cache-Control` público. O rate limit é de 300 requisições por minuto por IP em produção.
 
