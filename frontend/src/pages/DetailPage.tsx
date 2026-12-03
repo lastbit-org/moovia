@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Play } from "lucide-react";
 import { isNotFound } from "../api/client";
 import { collectionQuery, detailsQuery } from "../api/queries";
+import { Comments } from "../components/Comments";
 import { HScroller } from "../components/HScroller";
 import { Img } from "../components/Img";
 import { LibraryButtons } from "../components/LibraryButtons";
@@ -194,6 +195,7 @@ function DetailView({ data, media }: { data: Details; media: MediaType }) {
           {tv && <Seasons seriesId={tv.id} seasons={tv.seasons ?? []} />}
           {movie?.belongs_to_collection && <CollectionBlock id={movie.belongs_to_collection.id} currentId={movie.id} />}
           <Videos videos={data.videos?.results ?? []} title={title} />
+          <Comments media={media} id={data.id} title={title} />
         </div>
 
         <aside className="detail__aside">

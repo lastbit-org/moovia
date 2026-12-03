@@ -28,6 +28,8 @@ interface AuthContextValue {
   available: boolean;
   account: AccountState;
   isAdmin: boolean;
+  /** Backend sem credenciais do Firebase Admin: validação e painel indisponíveis. */
+  validationDisabled: boolean;
   /** Pode usar a biblioteca pessoal (Quero ver / Já vi / Minha lista)? */
   canUseLibrary: boolean;
   login: () => Promise<void>;
@@ -154,8 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshAccount = useCallback(() => void refetchMe(), [refetchMe]);
 
   const value = useMemo(
-    () => ({ user, loading, available: authConfigured, account, isAdmin, canUseLibrary, login, logout, refreshAccount }),
-    [user, loading, account, isAdmin, canUseLibrary, login, logout, refreshAccount],
+    () => ({ user, loading, available: authConfigured, account, isAdmin, validationDisabled, canUseLibrary, login, logout, refreshAccount }),
+    [user, loading, account, isAdmin, validationDisabled, canUseLibrary, login, logout, refreshAccount],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

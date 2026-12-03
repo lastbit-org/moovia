@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Spinner } from "../components/States";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { fullDateTime, timeAgo } from "../lib/format";
 
 type Tab = AccountStatus | "all";
 
@@ -23,26 +24,9 @@ const STATUS_LABEL: Record<AccountStatus, string> = {
   rejected: "Rejeitado",
 };
 
-const rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
-function relative(iso: string | null): string {
-  if (!iso) return "—";
-  const diff = (new Date(iso).getTime() - Date.now()) / 1000;
-  const abs = Math.abs(diff);
-  if (abs < 60) return "agora";
-  if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");
-  if (abs < 86400) return rtf.format(Math.round(diff / 3600), "hour");
-  if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), "day");
-  if (abs < 86400 * 365) return rtf.format(Math.round(diff / (86400 * 30)), "month");
-  return rtf.format(Math.round(diff / (86400 * 365)), "year");
-}
-
-function fullDate(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
-}
-
 export function AdminPage() {
   useDocumentTitle("Painel de admin");
-  const { available, loading, user, account, isAdmin, login } = useAuth();
+  const { available, loading, user, account, isAdmin, validationDisabled, login } = useAuth();
 
   if (!available) {
     return (
@@ -62,6 +46,22 @@ export function AdminPage() {
             <button type="button" className="btn btn--primary" onClick={login}>
               <LogIn size={18} /> Entrar com Google
             </button>
+          }
+        />
+      </AdminShell>
+    );
+  }
+  if (validationDisabled) {
+    return (
+      <AdminShell>
+        <EmptyState
+          icon={<ShieldAlert size={28} />}
+          title="Validação desativada no servidor"
+          text={
+            <>
+              O backend está sem credenciais do Firebase Admin, então não consegue identificar administradores. Defina{" "}
+              <code>GOOGLE_APPLICATION_CREDENTIALS</code> ou <code>FIREBASE_SERVICE_ACCOUNT</code> no <code>backend/.env</code> e reinicie o backend.
+            </>
           }
         />
       </AdminShell>
@@ -341,18 +341,18 @@ function UserRow({
           {user.email && user.name && <span className="admin-row__email">{user.email}</span>}
         </span>
       </span>
-      <span role="cell" className="admin-row__date" title={fullDate(user.createdAt)}>
+      <span role="cell" className="admin-row__date" title={fullDateTime(user.createdAt)}>
         <span className="admin-row__label">Cadastro </span>
-        {relative(user.createdAt)}
+        {timeAgo(user.createdAt)}
       </span>
-      <span role="cell" className="admin-row__date" title={fullDate(user.lastSignInAt)}>
+      <span role="cell" className="admin-row__date" title={fullDateTime(user.lastSignInAt)}>
         <span className="admin-row__label">Último acesso </span>
-        {relative(user.lastSignInAt)}
+        {timeAgo(user.lastSignInAt)}
       </span>
       <span role="cell">
         <span
           className={`account-pill account-pill--${user.status}`}
-          title={user.reviewedBy ? `Por ${user.reviewedBy} em ${fullDate(user.reviewedAt)}` : undefined}
+          title={user.reviewedBy ? `Por ${user.reviewedBy} em ${fullDateTime(user.reviewedAt)}` : undefined}
         >
           {STATUS_LABEL[user.status]}
         </span>

@@ -1,5 +1,6 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { USER_STATUSES, type AppUser, type AuthService, type UserStatus, type VerifiedToken } from "../services/auth.js";
+import type { FastifyInstance } from "fastify";
+import { createGuards } from "../lib/guards.js";
+import { USER_STATUSES, type AppUser, type AuthService, type UserStatus } from "../services/auth.js";
 
 /**
  * Rotas de conta (/api/me) e do painel de admin (/api/admin/*).
@@ -11,45 +12,14 @@ export function accountRoutes(service: AuthService | null) {
       reply.header("Cache-Control", "no-store");
     });
 
-    /** Valida o token "Authorization: Bearer <idToken>". Responde o erro e retorna null se falhar. */
-    async function authenticate(req: FastifyRequest, reply: FastifyReply): Promise<VerifiedToken | null> {
-      if (!service) {
-        reply.status(503).send({ error: "User validation is not configured", code: "AUTH_NOT_CONFIGURED" });
-        return null;
-      }
-      const header = req.headers.authorization ?? "";
-      const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-      if (!token) {
-        reply.status(401).send({ error: "Missing token", code: "UNAUTHENTICATED" });
-        return null;
-      }
-      try {
-        return await service.verifyToken(token);
-      } catch {
-        reply.status(401).send({ error: "Invalid or expired token", code: "UNAUTHENTICATED" });
-        return null;
-      }
-    }
-
-    async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Promise<VerifiedToken | null> {
-      const token = await authenticate(req, reply);
-      if (!token) return null;
-      const me = await service!.getUser(token.uid);
-      // Exige e-mail verificado para não aceitar contas que só "dizem" ter o e-mail
-      if (!me.isAdmin || !token.emailVerified) {
-        reply.status(403).send({ error: "Admin access required", code: "FORBIDDEN" });
-        return null;
-      }
-      return token;
-    }
+    const { authenticate, requireAdmin } = createGuards(service);
 
     // Status da conta de quem está logado
     fastify.get("/me", async (req, reply) => {
-      const token = await authenticate(req, reply);
-      if (!token) return reply;
-      const me = await service!.getUser(token.uid);
-      if (me.disabled) return reply.status(403).send({ error: "Account disabled", code: "DISABLED" });
-      return { uid: me.uid, email: me.email, status: me.status, isAdmin: me.isAdmin && token.emailVerified };
+      const caller = await authenticate(req, reply);
+      if (!caller) return reply;
+      const { user } = caller;
+      return { uid: user.uid, email: user.email, status: user.status, isAdmin: caller.isAdmin };
     });
 
     // Lista de usuários + contagem por status
@@ -93,8 +63,8 @@ export function accountRoutes(service: AuthService | null) {
         if (target.isAdmin) {
           return reply.status(400).send({ error: "Admins are always approved", code: "ADMIN_STATUS_LOCKED" });
         }
-        const updated = await service!.setStatus(target.uid, req.body.status, admin.email ?? admin.uid);
-        req.log.info({ admin: admin.uid, target: target.uid, status: req.body.status }, "user status changed");
+        const updated = await service!.setStatus(target.uid, req.body.status, admin.user.email ?? admin.user.uid);
+        req.log.info({ admin: admin.user.uid, target: target.uid, status: req.body.status }, "user status changed");
         return updated;
       },
     );

@@ -13,7 +13,9 @@ import {
 import { personRoutes, searchRoutes, trendingRoutes } from "./routes/misc.js";
 import { cacheSize } from "./services/tmdb.js";
 import { accountRoutes } from "./routes/account.js";
-import { createFirebaseAuthService } from "./services/auth.js";
+import { createFirebaseAuthService, initFirebaseAdmin } from "./services/auth.js";
+import { createFirestoreCommentStore } from "./services/comments.js";
+import { commentRoutes } from "./routes/comments.js";
 
 // Cloud Run usa PORT=8080 por padrão; localmente usamos 3001
 const PORT = parseInt(process.env.PORT ?? "3001", 10);
@@ -49,7 +51,7 @@ await fastify.register(cors, {
   origin: process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim())
     : ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost", "http://127.0.0.1"],
-  methods: ["GET", "PATCH"],
+  methods: ["GET", "POST", "PATCH", "DELETE"],
   allowedHeaders: ["Authorization", "Content-Type"],
 });
 
@@ -63,9 +65,12 @@ await fastify.register(personRoutes, { prefix: "/api/person" });
 await fastify.register(searchRoutes, { prefix: "/api/search" });
 await fastify.register(trendingRoutes, { prefix: "/api/trending" });
 
-// Validação de usuários (Firebase Admin). Sem credenciais, fica desativada.
-const authService = createFirebaseAuthService(fastify.log);
+// Firebase Admin: validação de usuários e comentários. Sem credenciais, ficam desativados.
+const firebaseApp = initFirebaseAdmin(fastify.log);
+const authService = firebaseApp ? createFirebaseAuthService(firebaseApp) : null;
+const commentStore = firebaseApp ? createFirestoreCommentStore(firebaseApp) : null;
 await fastify.register(accountRoutes(authService), { prefix: "/api" });
+await fastify.register(commentRoutes(authService, commentStore), { prefix: "/api/comments" });
 
 fastify.setNotFoundHandler((_request, reply) => {
   reply.status(404).send({ error: "Not found" });

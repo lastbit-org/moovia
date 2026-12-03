@@ -1,4 +1,4 @@
-import { applicationDefault, cert, getApps, initializeApp, type Credential } from "firebase-admin/app";
+import { applicationDefault, cert, getApps, initializeApp, type App, type Credential } from "firebase-admin/app";
 import { getAuth, type UserRecord } from "firebase-admin/auth";
 
 export type UserStatus = "pending" | "approved" | "rejected";
@@ -102,23 +102,29 @@ function resolveCredential(): Credential | null {
   return null;
 }
 
-export function createFirebaseAuthService(log: { warn: (msg: string) => void }): AuthService | null {
+/**
+ * Inicializa o Firebase Admin (compartilhado por autenticação e comentários).
+ * Retorna null sem credenciais: os recursos que dependem dele ficam desativados.
+ */
+export function initFirebaseAdmin(log: { warn: (msg: string) => void }): App | null {
   let credential: Credential | null;
   try {
     credential = resolveCredential();
   } catch {
-    log.warn("[auth] FIREBASE_SERVICE_ACCOUNT inválido: validação de usuários desativada");
+    log.warn("[firebase] FIREBASE_SERVICE_ACCOUNT inválido: validação de usuários e comentários desativados");
     return null;
   }
   if (!credential) {
-    log.warn("[auth] Sem credenciais do Firebase Admin: validação de usuários desativada");
+    log.warn("[firebase] Sem credenciais do Firebase Admin: validação de usuários e comentários desativados");
     return null;
   }
   if (adminCount() === 0) {
     log.warn("[auth] ADMIN_EMAILS vazio: ninguém conseguirá acessar o painel de admin");
   }
+  return getApps()[0] ?? initializeApp({ credential, projectId: process.env.FIREBASE_PROJECT_ID });
+}
 
-  const app = getApps()[0] ?? initializeApp({ credential, projectId: process.env.FIREBASE_PROJECT_ID });
+export function createFirebaseAuthService(app: App): AuthService {
   const auth = getAuth(app);
 
   return {

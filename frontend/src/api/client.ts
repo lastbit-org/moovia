@@ -21,7 +21,7 @@ export function setTokenProvider(fn: typeof tokenProvider) {
 
 /** Requisição autenticada (Authorization: Bearer <token do Firebase>). */
 export async function apiAuth<T>(
-  method: "GET" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   options: { body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
@@ -48,6 +48,7 @@ export async function apiAuth<T>(
     const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, data.error ?? res.statusText, data.code);
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
@@ -70,7 +71,8 @@ export async function apiGet<T>(path: string, params: Params = {}, signal?: Abor
   }
 
   if (!res.ok) {
-    throw new ApiError(res.status, res.statusText || "Erro na requisição");
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.error ?? (res.statusText || "Erro na requisição"), data.code);
   }
   return res.json() as Promise<T>;
 }

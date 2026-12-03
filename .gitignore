@@ -3,3 +3,7 @@ dist
 .env
 .env.local
 .env.*.local
+
+# Chaves de conta de serviço do Firebase/Google (nunca versionar)
+*firebase-adminsdk*.json
+*service-account*.json

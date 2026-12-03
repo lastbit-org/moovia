@@ -14,6 +14,7 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 - **Listas curadas** (ex.: "Filmes mais assistidos", top 100): ranking ou grade, progresso de quantos você já viu, filtros (vistos/não vistos), ordenação, busca na lista e "Sortear um que não vi". Novas listas são adicionadas em `frontend/src/data/lists.ts`
 - **Minha lista**: "Quero ver" e "Já vi", nota pessoal em estrelas, filtros, ordenação, estatísticas, "Sortear" um título, exportar/importar backup e "Desfazer" em cada ação
 - **Validação de usuários**: o catálogo é público, mas "Minha lista" e as marcações exigem login com Google e aprovação de um administrador. Contas novas ficam pendentes e são liberadas automaticamente após a aprovação
+- **Comentários** em filmes e séries: leitura pública; contas aprovadas comentam, editam e excluem os próprios comentários, com marcação de spoiler (texto borrado até o leitor revelar). Admins podem remover qualquer comentário
 - **Painel de admin** (`/admin`): lista de cadastros com filtros por status, busca, aprovação/rejeição individual ou em lote e "Desfazer"
 - Conteúdo em português (pt-BR), tema claro e escuro, layout responsivo com barra de navegação inferior no celular
 - Backend com cache em memória, compressão, rate limit, CORS restrito e headers de segurança (Helmet)
@@ -109,11 +110,12 @@ O Moovia é um monorepo com um frontend em React e um backend em Fastify que fun
 
 ## Validação de usuários
 
-O backend usa o Firebase Admin SDK para verificar o login e guarda o status de cada conta (`pending`, `approved`, `rejected`) nos *custom claims* do Firebase Auth, sem banco de dados extra.
+O backend usa o Firebase Admin SDK para verificar o login, gravar os comentários no **Firestore** (`media/{movie:603}/comments`) e guarda o status de cada conta (`pending`, `approved`, `rejected`) nos *custom claims* do Firebase Auth, sem banco de dados extra.
 
 - **Local**: em *Firebase Console › Configurações do projeto › Contas de serviço*, gere uma chave e use o JSON em `FIREBASE_SERVICE_ACCOUNT` (ou aponte `GOOGLE_APPLICATION_CREDENTIALS` para o arquivo).
 - **Cloud Run**: dê à conta de serviço do backend o papel **Firebase Authentication Admin** (`roles/firebaseauth.admin`) no projeto Firebase e defina `ADMIN_EMAILS` e `FIREBASE_PROJECT_ID`.
-- Sem credenciais, o backend registra um aviso e a validação fica desligada: quem fizer login usa "Minha lista" normalmente.
+- **Firestore**: crie o banco em *Firebase Console › Firestore Database* (modo produção). O app só acessa o Firestore pelo backend, então as regras padrão, que negam acesso direto do navegador, podem ficar como estão.
+- Sem credenciais, o backend registra um aviso: a validação fica desligada (quem fizer login usa "Minha lista" normalmente) e a seção de comentários não aparece.
 - Administradores são sempre aprovados e precisam ter o e-mail verificado (contas Google já são).
 
 > As listas pessoais ficam no navegador (localStorage). O bloqueio impede o uso pela interface, mas não é uma barreira de segurança sobre esses dados locais.
@@ -151,6 +153,7 @@ Todas as rotas ficam sob `/api`, aceitam apenas `GET` e retornam conteúdo em pt
 | `/api/search?q=&type=multi\|movie\|tv\|person`          | Busca                                                                 |
 | `/api/trending`                                        | Em alta (filmes e séries)                                             |
 | `/api/health`                                          | Health check                                                          |
+| `/api/comments/{movie,tv}/:id`                         | Comentários (`GET` público; `POST` exige conta aprovada; `PATCH`/`DELETE` em `/:commentId` para autor ou admin) |
 | `/api/me`                                              | Status da conta logada (requer `Authorization: Bearer <token>`)       |
 | `/api/admin/users`                                     | Lista de usuários e contagens (somente admins)                        |
 | `PATCH /api/admin/users/:uid`                          | Altera o status: `{ "status": "approved" \| "rejected" \| "pending" }` |

@@ -208,15 +208,20 @@ function PersonView({ person }: { person: PersonDetails }) {
                 return (
                   <li key={`${c.media_type}-${c.id}`} className={`filmography__item ${year !== prevYear ? "is-new-year" : ""}`}>
                     <span className="filmography__year">{year !== prevYear ? year || "—" : ""}</span>
-                    <Link to={detailPath(c.media_type, c.id)} className="filmography__title">
-                      {c.title}
-                    </Link>
-                    <span className="filmography__role">
+                    <span className="filmography__title-cell">
+                      <Link to={detailPath(c.media_type, c.id)} className="filmography__title">
+                        {c.title}
+                      </Link>
                       {c.media_type === "tv" && <span className="tag">Série</span>}
+                    </span>
+                    <span className="filmography__role">
                       {c.roles.join(", ")}
                       {c.episode_count ? ` · ${plural(c.episode_count, "episódio", "episódios")}` : ""}
                     </span>
-                    <ScoreBadge value={c.vote_count > 10 ? c.vote_average : 0} />
+                    {/* Célula sempre presente: mantém as colunas alinhadas mesmo sem nota */}
+                    <span className="filmography__score">
+                      <ScoreBadge value={c.vote_count > 10 ? c.vote_average : 0} />
+                    </span>
                   </li>
                 );
               })}
