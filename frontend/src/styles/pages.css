@@ -1104,16 +1104,6 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
-  transition:
-    transform 0.3s var(--ease),
-    border-color 0.2s,
-    box-shadow 0.3s;
-}
-
-.list-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow);
 }
 
 .list-tile__stack {
@@ -1129,7 +1119,6 @@
   overflow: hidden;
   background: var(--surface-2);
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--surface);
-  transition: transform 0.4s var(--ease);
 }
 
 .list-tile__poster + .list-tile__poster {
@@ -1144,10 +1133,6 @@
   object-fit: cover;
 }
 
-.list-tile:hover .list-tile__poster:nth-child(2) { transform: translateX(10px); }
-.list-tile:hover .list-tile__poster:nth-child(3) { transform: translateX(20px); }
-.list-tile:hover .list-tile__poster:nth-child(4) { transform: translateX(30px); }
-.list-tile:hover .list-tile__poster:nth-child(5) { transform: translateX(40px); }
 
 .list-tile__eyebrow {
   display: inline-flex;
